@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+<h:head>
+    <title>Tabla de Personas</title>
+</h:head>
+
+<f:metadata>
+    <f:viewAction action="#{tableController.init}" />
+</f:metadata>
+
+<h:body>
+    <h:form id="formTabla">
+
+        <p:messages id="mensajes"
+                    autoUpdate="true"
+                    closable="true"
+                    showSummary="true"
+                    showDetail="true" />
+
+        <p:panel header="Búsqueda de Personas">
+            <h:panelGrid columns="6" cellpadding="5">
+                <h:outputLabel for="filtroNombres" value="Nombres:" />
+                <p:inputText id="filtroNombres"
+                             value="#{tableController.filtroNombres}"
+                             placeholder="Buscar nombres" />
+
+                <h:outputLabel for="filtroApellidos" value="Apellidos:" />
+                <p:inputText id="filtroApellidos"
+                             value="#{tableController.filtroApellidos}"
+                             placeholder="Buscar apellidos" />
+
+                <p:commandButton value="Buscar"
+                                 icon="pi pi-search"
+                                 actionListener="#{tableController.buscar}"
+                                 update="tablaPersonas mensajes"
+                                 process="@form" />
+
+                <p:commandButton value="Limpiar"
+                                 icon="pi pi-times"
+                                 actionListener="#{tableController.limpiarFiltros}"
+                                 update="formTabla"
+                                 process="@this" />
+            </h:panelGrid>
+        </p:panel>
+
+        <br/>
+
+        <p:dataTable id="tablaPersonas"
+                     value="#{tableController.personas}"
+                     var="persona"
+                     bordered="true"
+                     emptyMessage="No hay personas registradas"
+                     paginator="true"
+                     rows="5"
+                     paginatorPosition="bottom"
+                     rowsPerPageTemplate="5,10,15">
+
+            <p:column headerText="Nombres">
+                #{persona.nombres}
+            </p:column>
+
+            <p:column headerText="Apellidos">
+                #{persona.apellidos}
+            </p:column>
+
+            <p:column headerText="Edad">
+                #{persona.edad}
+            </p:column>
+
+            <p:column headerText="Correo">
+                #{persona.correo}
+            </p:column>
+
+            <p:column headerText="Acciones">
+                <p:button value="Editar" outcome="form.xhtml" icon="pi pi-pencil">
+                    <f:param name="id" value="#{persona.id}" />
+                </p:button>
+
+                <h:outputText value=" " />
+
+                <p:commandButton value="Eliminar"
+                                 icon="pi pi-trash"
+                                 actionListener="#{tableController.prepararEliminar(persona.id)}"
+                                 process="@this"
+                                 oncomplete="PF('dlgEliminar').show()" />
+            </p:column>
+        </p:dataTable>
+
+        <br/>
+
+        <p:button value="Volver" outcome="home.xhtml" icon="pi pi-arrow-left" />
+
+        <p:confirmDialog id="confirmacion"
+                         widgetVar="dlgEliminar"
+                         header="Confirmación"
+                         message="¿Deseas eliminar esta persona?"
+                         showEffect="fade"
+                         hideEffect="fade">
+
+            <p:commandButton value="Sí, eliminar"
+                             actionListener="#{tableController.eliminar}"
+                             update="tablaPersonas mensajes"
+                             oncomplete="PF('dlgEliminar').hide()"
+                             process="@this" />
+
+            <p:commandButton value="Cancelar"
+                             type="button"
+                             onclick="PF('dlgEliminar').hide()" />
+        </p:confirmDialog>
+
+    </h:form>
+</h:body>
+</html>
